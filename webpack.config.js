@@ -3,7 +3,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 
 module.exports = {
-  entry: './script.js',
+  entry: './script.ts',
   output: {
     filename: 'script.js',
     path: path.resolve(__dirname, 'dist'),

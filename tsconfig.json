@@ -16,6 +16,6 @@
     "sourceMap": true,
     "rootDir": "."
   },
-  "include": ["script.js", "scripts/**/*.js", "scripts/**/*.ts"],
+  "include": ["script.ts", "scripts/**/*.js", "scripts/**/*.ts", "types/**/*.ts", "types/**/*.d.ts"],
   "exclude": ["node_modules", "dist", "**/*.test.js", "**/*.test.ts", "**/test-fixtures.ts"]
 }
