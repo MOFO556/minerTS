@@ -1,5 +1,6 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 
 module.exports = {
   entry: './script.js',
@@ -9,13 +10,19 @@ module.exports = {
     clean: true,
     publicPath: '/minerJS/',
   },
+  resolve: {
+    extensions: ['.ts', '.js'],
+  },
   module: {
     rules: [
       {
-        test: /\.js$/,
+        test: /\.(ts|js)$/,
         exclude: /node_modules/,
         use: {
-          loader: 'babel-loader',
+          loader: 'ts-loader',
+          options: {
+            transpileOnly: true,
+          },
         },
       },
       {
@@ -28,6 +35,7 @@ module.exports = {
     new HtmlWebpackPlugin({
       template: './index.html',
     }),
+    new ForkTsCheckerWebpackPlugin(),
   ],
   devServer: {
     static: {

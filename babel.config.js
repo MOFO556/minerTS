@@ -1,5 +1,6 @@
 module.exports = {
   presets: [
+    '@babel/preset-typescript',
     ['@babel/preset-env', {
       targets: {
         browsers: ['last 2 versions', 'not dead']
