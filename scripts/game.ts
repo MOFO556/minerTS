@@ -12,19 +12,19 @@ const DIFFICULTY_RESOLVERS = {
     ])
   ),
   [Glossary.difficultySettingsNames.custom]: () => settingsToTuple({
-    width: parseInt(document.getElementById(Glossary.widthInputId).value, 10),
-    height: parseInt(document.getElementById(Glossary.heightInputId).value, 10),
-    mines: parseInt(document.getElementById(Glossary.minesInputId).value, 10),
+    width: parseInt((<HTMLInputElement>document.getElementById(Glossary.widthInputId))?.value ?? '0', 10),
+    height: parseInt((<HTMLInputElement>document.getElementById(Glossary.heightInputId))?.value ?? '0', 10),
+    mines: parseInt((<HTMLInputElement>document.getElementById(Glossary.minesInputId))?.value ?? '0', 10),
   }),
 };
 
-function getDifficultyButtons() {
+function getDifficultyButtons(): HTMLButtonElement[] {
   return DIFFICULTY_BUTTON_IDS
-    .map((id) => document.getElementById(id))
+    .map((id) => <HTMLButtonElement>document.getElementById(id))
     .filter(Boolean);
 }
 
-function handleDifficultyButtonClick(clickedButton) {
+function handleDifficultyButtonClick(clickedButton: HTMLButtonElement): void {
   if (clickedButton.classList.contains(Glossary.pressedButtonClassName)) {
     return;
   }
@@ -41,7 +41,7 @@ function handleDifficultyButtonClick(clickedButton) {
 }
 
 export default class MinesweeperDifficultyManager {
-  bindDifficultyButtons() {
+  bindDifficultyButtons(): void {
     for (const button of getDifficultyButtons()) {
       if (boundDifficultyButtons.has(button)) {
         continue;
@@ -51,12 +51,12 @@ export default class MinesweeperDifficultyManager {
     }
   }
 
-  difficultyChange() {
+  difficultyChange(): [number, number, number] | undefined {
     this.bindDifficultyButtons();
     return this.getDifficultySettings();
   }
 
-  getSelectedDifficultyType() {
+  getSelectedDifficultyType(): string | undefined {
     for (const button of getDifficultyButtons()) {
       if (button.classList.contains(Glossary.pressedButtonClassName)) {
         return button.id;
@@ -65,9 +65,9 @@ export default class MinesweeperDifficultyManager {
     return undefined;
   }
 
-  getDifficultySettings() {
+  getDifficultySettings(): [number, number, number] | undefined {
     const type = this.getSelectedDifficultyType();
-    const resolve = DIFFICULTY_RESOLVERS[type];
-    return resolve ? resolve() : [undefined, undefined, undefined];
+    const resolve = DIFFICULTY_RESOLVERS[type ?? ''];
+    return resolve ? resolve() : undefined;
   }
 }

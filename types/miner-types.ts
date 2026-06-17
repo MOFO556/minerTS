@@ -1,0 +1,1 @@
+export type MinerCell = HTMLTableCellElement & { checked: boolean };

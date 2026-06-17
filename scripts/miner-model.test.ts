@@ -193,9 +193,9 @@ describe('MinerModel', () => {
       const model = new MinerModel(5, 5, 5);
       model.convertToModel();
       expect(model.field).toHaveLength(5);
-      expect(model.field[0]).toHaveLength(5);
+      expect(model.field?.[0]).toHaveLength(5);
       expect(countMinesInField(model.field)).toBe(5);
-      model.field.forEach((row) => {
+      model.field?.forEach((row) => {
         row.forEach((cell) => {
           if (cell !== Glossary.mineFieldName) {
             expect(typeof cell).toBe('number');
