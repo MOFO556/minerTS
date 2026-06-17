@@ -1,5 +1,5 @@
 import MinerGUI from './miner-gui.js';
-import Glossary from './glossary.js';
+import Glossary from './common/glossary.js';
 import { loadIndexHtmlBody } from './test-fixtures.js';
 
 const TEST_WIDTH = 5;

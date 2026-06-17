@@ -7,8 +7,8 @@ import {
   disableCustom,
   hideInfo,
   resolveDifficultyParameters,
-} from './scripts/helpers';
-import Glossary from './scripts/glossary';
+} from './scripts/common/helpers';
+import Glossary from './scripts/common/glossary';
 
 function refreshGame() {
   const manager = new MinesweeperDifficultyManager();

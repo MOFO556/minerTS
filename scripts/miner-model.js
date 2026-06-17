@@ -1,5 +1,5 @@
-import Glossary from './glossary';
-import { validateFieldParams } from './helpers';
+import Glossary from './common/glossary';
+import { validateFieldParams } from './common/helpers';
 
 export default class MinerModel {
   constructor(width, height, mines) {

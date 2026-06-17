@@ -1,7 +1,7 @@
 
 import Glossary from './glossary';
 
-export function formatBoundedNumericInput(value, { max, maxDigits }) {
+export function formatBoundedNumericInput(value: string, { max, maxDigits }: { max: number, maxDigits: number }): string {
   if (value === '' || value === null || value === undefined) {
     return '';
   }
@@ -23,7 +23,7 @@ export function formatBoundedNumericInput(value, { max, maxDigits }) {
   return result;
 }
 
-export function bindBoundedNumericInput(input, { min, max, maxDigits }) {
+export function bindBoundedNumericInput(input: HTMLInputElement, { min, max, maxDigits }: { min: number, max: number, maxDigits: number }): void {
   input.addEventListener('keydown', (event) => {
     if (['e', 'E', '+', '-', '.'].includes(event.key)) {
       event.preventDefault();
@@ -46,25 +46,39 @@ export function bindBoundedNumericInput(input, { min, max, maxDigits }) {
   });
 }
 
-export function bindCustomInputValidation() {
-  bindBoundedNumericInput(document.getElementById(Glossary.widthInputId), {
+export function bindCustomInputValidation(): void {
+  const widthInput = <HTMLInputElement>document.getElementById(Glossary.widthInputId);
+  if (widthInput === null)
+    throw new Error('Width input not found');
+
+  bindBoundedNumericInput(widthInput, {
     min: Glossary.minFieldDimension,
     max: Glossary.maxFieldDimension,
     maxDigits: Glossary.maxFieldDimensionDigits,
   });
-  bindBoundedNumericInput(document.getElementById(Glossary.heightInputId), {
+
+  const heightInput = <HTMLInputElement>document.getElementById(Glossary.heightInputId);
+  if (heightInput === null)
+    throw new Error('Height input not found');
+
+  bindBoundedNumericInput(heightInput, {
     min: Glossary.minFieldDimension,
     max: Glossary.maxFieldDimension,
     maxDigits: Glossary.maxFieldDimensionDigits,
   });
-  bindBoundedNumericInput(document.getElementById(Glossary.minesInputId), {
+
+  const minesInput = <HTMLInputElement>document.getElementById(Glossary.minesInputId);
+  if (minesInput === null)
+    throw new Error('Mines input not found');
+
+  bindBoundedNumericInput(minesInput, {
     min: Glossary.minMinesCount,
     max: Glossary.maxMinesCount,
     maxDigits: Glossary.maxMinesCountDigits,
   });
 }
 
-export function parsePositiveInt(value) {
+export function parsePositiveInt(value: string | number | null | undefined): number | null {
   if (value === undefined || value === null || value === '') {
     return null;
   }
@@ -75,7 +89,7 @@ export function parsePositiveInt(value) {
   return parsed;
 }
 
-export function normalizeMinesCount(width, height, requestedMines) {
+export function normalizeMinesCount(width: number, height: number, requestedMines: number): number {
   const area = width * height;
   if (area > requestedMines) {
     return requestedMines;
@@ -83,11 +97,15 @@ export function normalizeMinesCount(width, height, requestedMines) {
   return area - 1;
 }
 
-export function countMines(width, height, mines) {
+export function countMines(width: number, height: number, mines: number): number {
   return normalizeMinesCount(width, height, mines);
 }
 
-export function resolveDifficultyParameters(width, height, mines) {
+export function resolveDifficultyParameters(
+    width: number | string | null | undefined, 
+    height: number | string | null | undefined, 
+    mines: number | string | null | undefined
+  ): { ok: boolean, message?: string, width?: number | null, height?: number | null, mines?: number | null, requested?: { width: number, height: number, mines: number }, warnings?: string[] } {
   const resolvedWidth = parsePositiveInt(width);
   const resolvedHeight = parsePositiveInt(height);
   const resolvedMines = parsePositiveInt(mines);
@@ -150,11 +168,11 @@ export function resolveDifficultyParameters(width, height, mines) {
   };
 }
 
-export function settingsToTuple({ width, height, mines }) {
+export function settingsToTuple({ width, height, mines }: { width: number, height: number, mines: number }): [number, number, number] {
   return [width, height, mines];
 }
 
-export function validateFieldParams(width, height, mines) {
+export function validateFieldParams(width: number, height: number, mines: number): void {
   if (width < 2 || height < 2) {
     throw new Error('Field size must be at least 2x2');
   }
@@ -168,17 +186,16 @@ export function validateFieldParams(width, height, mines) {
 
 export function hideInfo()  {
   let infoWindow = document.getElementById("infoBlock");
-  if (infoWindow.style.display === "block") {infoWindow.style.display = "none";}
+  if (infoWindow?.style?.display === "block") 
+    infoWindow.style.display = "none";
 }
 
 export function disableCustom()  {
   let parametres = document.getElementsByTagName("input");
   for (let parametre of parametres) {
-    if (document.getElementById("custom").classList.contains("pressed"))  {
+    if (document.getElementById("custom")?.classList?.contains("pressed"))
       parametre.disabled = false;
-    }
-    else {
+    else
       parametre.disabled = true;
-    }
   }
 }

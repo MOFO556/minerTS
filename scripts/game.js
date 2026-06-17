@@ -1,5 +1,5 @@
-import { disableCustom, settingsToTuple } from './helpers';
-import Glossary, { DIFFICULTY_SETTINGS } from './glossary';
+import { disableCustom, settingsToTuple } from './common/helpers';
+import Glossary, { DIFFICULTY_SETTINGS } from './common/glossary';
 
 const DIFFICULTY_BUTTON_IDS = Object.values(Glossary.difficultySettingsNames);
 const boundDifficultyButtons = new WeakSet();

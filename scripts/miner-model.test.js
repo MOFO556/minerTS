@@ -1,5 +1,5 @@
 import MinerModel from './miner-model.js';
-import Glossary from './glossary.js';
+import Glossary from './common/glossary.js';
 
 function countMinesInField(field) {
   if (Array.isArray(field[0])) {
