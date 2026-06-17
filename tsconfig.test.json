@@ -1,8 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["jest"]
+    "types": ["jest", "node"]
   },
-  "include": ["**/*.test.ts", "**/*.test.js"],
+  "include": ["**/*.test.ts", "**/*.test.js", "**/test-fixtures.ts"],
   "exclude": ["node_modules", "dist"]
 }

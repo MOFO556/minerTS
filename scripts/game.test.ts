@@ -1,7 +1,7 @@
-import MinesweeperDifficultyManager from './game.js';
-import Glossary, { DIFFICULTY_SETTINGS } from './common/glossary.js';
-import { disableCustom, settingsToTuple } from './common/helpers.js';
-import { loadIndexHtmlBody } from './test-fixtures.js';
+import MinesweeperDifficultyManager from './game';
+import Glossary, { DIFFICULTY_SETTINGS } from './common/glossary';
+import { disableCustom, settingsToTuple } from './common/helpers';
+import { loadIndexHtmlBody } from './test-fixtures';
 
 jest.mock('./common/helpers.js', () => ({
   ...jest.requireActual('./common/helpers.js'),

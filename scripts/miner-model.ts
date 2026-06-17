@@ -1,3 +1,4 @@
+import { CellValue, MineField } from '../types/miner-types';
 import Glossary from './common/glossary';
 import { validateFieldParams } from './common/helpers';
 
@@ -5,7 +6,7 @@ export default class MinerModel {
   width: number;
   height: number;
   mines: number;
-  field: (string | number)[][] | null;
+  field: MineField | null;
   openedField: number[][];
   gameFinished: boolean;
 
@@ -19,7 +20,12 @@ export default class MinerModel {
     this.gameFinished = false;
   }
 
-  placeMinesInLinearField(fieldSize: number, minesCount: number): (string | number)[] {
+  public convertToModel(): MineField | null {
+    this.field = this.buildMineField();
+    return this.field;
+  }
+
+  private placeMinesInLinearField(fieldSize: number, minesCount: number): CellValue[] {
     const available = Array.from({ length: fieldSize }, (_, index) => index);
     const field = new Array(fieldSize).fill(0);
     for (let placed = 0; placed < minesCount; placed += 1) {
@@ -30,7 +36,7 @@ export default class MinerModel {
     return field;
   }
 
-  linearToGrid(linearField: (string | number)[], width: number, height: number): (string | number)[][] {
+  private linearToGrid(linearField: CellValue[], width: number, height: number): MineField {
     const grid = [];
     for (let row = 0; row < height; row += 1) {
       grid.push(linearField.slice(row * width, row * width + width));
@@ -38,7 +44,7 @@ export default class MinerModel {
     return grid;
   }
 
-  computeAdjacentCounts(mineGrid: (string | number)[][], width: number, height: number): (string | number)[][] {
+  private computeAdjacentCounts(mineGrid: MineField, width: number, height: number): MineField {
     const result = mineGrid.map((row) => [...row]);
     for (let i = 0; i < height; i += 1) {
       for (let j = 0; j < width; j += 1) {
@@ -68,14 +74,9 @@ export default class MinerModel {
     return result;
   }
 
-  buildMineField(): (string | number)[][] {
+  private buildMineField(): MineField {
     const linearField = this.placeMinesInLinearField(this.width * this.height, this.mines);
     const mineGrid = this.linearToGrid(linearField, this.width, this.height);
     return this.computeAdjacentCounts(mineGrid, this.width, this.height);
-  }
-
-  convertToModel(): (string | number)[][] | null {
-    this.field = this.buildMineField();
-    return this.field;
   }
 }

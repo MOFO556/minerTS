@@ -3,8 +3,8 @@ import {
   normalizeMinesCount,
   parsePositiveInt,
   resolveDifficultyParameters,
-} from './helpers.js';
-import Glossary from './glossary.js';
+} from './helpers';
+import Glossary from './glossary';
 
 describe('helpers', () => {
   describe('formatBoundedNumericInput', () => {

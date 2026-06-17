@@ -1,6 +1,6 @@
-import MinerGUI from './miner-gui.js';
-import Glossary from './common/glossary.js';
-import { loadIndexHtmlBody } from './test-fixtures.js';
+import MinerGUI from './miner-gui';
+import Glossary from './common/glossary';
+import { loadIndexHtmlBody } from './test-fixtures';
 
 const TEST_WIDTH = 5;
 const TEST_HEIGHT = 5;
@@ -250,7 +250,7 @@ describe('MinerGUI', () => {
       if (minesLeft === null)
         throw new Error('Mines left not found');
       minesLeft.textContent = '0';
-      smallGui.gameOver(false, 1);
+      smallGui["gameOver"](false, 1);
       const smile = document.getElementById(Glossary.updateGameId);
       expect(smile?.classList.contains(Glossary.winGameClassName)).toBe(true);
     });

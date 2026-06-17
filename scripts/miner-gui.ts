@@ -17,7 +17,7 @@ export default class MinerGUI {
     this.model = null;
   }
 
-  drawWrap(): void {
+  public drawWrap(): void {
     const wrapper = document.getElementById(Glossary.gameWrapperId);
     const fieldWidth = this.width * Glossary.cellWidthPx;
     const widthPx = fieldWidth >= Glossary.wrapperWidthThresholdPx
@@ -30,7 +30,7 @@ export default class MinerGUI {
     wrapper.style.width = `${widthPx}px`;
   }
 
-  drawField(): void {
+  public drawField(): void {
     this.model = new MinerModel(this.width, this.height, this.mines);
     const table = this.createFieldTable();
     const existingField = document.getElementById(Glossary.minerFieldId);
@@ -41,7 +41,7 @@ export default class MinerGUI {
       existingField.replaceWith(table);
   }
 
-  createFieldTable(): HTMLTableElement {
+  private createFieldTable(): HTMLTableElement {
     const table = document.createElement('table');
     table.className = Glossary.fieldClassName;
     table.id = Glossary.minerFieldId;
@@ -60,7 +60,7 @@ export default class MinerGUI {
     return table;
   }
 
-  handleLeftClick(event: MouseEvent): void {
+  private handleLeftClick(event: MouseEvent): void {
     const target = <HTMLElement>event.target;
     const cellId = target.getAttribute('id');
     const rowId = (<HTMLTableRowElement>target.parentNode)?.getAttribute('id');
@@ -69,7 +69,7 @@ export default class MinerGUI {
     this.openCell(rowId, cellId, event.type, false);
   }
 
-  handleRightClick(event: MouseEvent): void {
+  private handleRightClick(event: MouseEvent): void {
     const target = <HTMLElement>event.target;
     const cellId = target.getAttribute('id');
     const rowId = (<HTMLTableRowElement>target.parentNode)?.getAttribute('id');
@@ -79,7 +79,7 @@ export default class MinerGUI {
     this.openCell(rowId, cellId, event.type, true);
   }
 
-  openCell(rowIndex: string | number, colIndex: string | number, eventType: string, allowFlagging: boolean): void {    
+  private openCell(rowIndex: string | number, colIndex: string | number, eventType: string, allowFlagging: boolean): void {    
     if (this.model === null || (this.model instanceof MinerModel && this.model.field === null))
       throw new Error('Model was not initialized');
 
@@ -125,7 +125,7 @@ export default class MinerGUI {
     }
   }
 
-  openAdjacentCells(row: number, col: number) {
+  private openAdjacentCells(row: number, col: number): void {
     this.openCell(row + 1, col, 'click', false);
     this.openCell(row + 1, col + 1, 'click', false);
     this.openCell(row + 1, col - 1, 'click', false);
@@ -136,7 +136,7 @@ export default class MinerGUI {
     this.openCell(row - 1, col, 'click', false);
   }
 
-  toggleCellMark(cell: MinerCell, minesLeft: HTMLSpanElement): void {
+  private toggleCellMark(cell: MinerCell, minesLeft: HTMLSpanElement): void {
     if (cell.classList.contains(Glossary.flagFieldName)) {
       cell.classList.remove(Glossary.flagFieldName);
       cell.classList.add(Glossary.questionFieldName);
@@ -149,7 +149,7 @@ export default class MinerGUI {
     }
   }
 
-  gameOver(model: MinerModel | boolean, mines?: number | boolean): void {
+  private gameOver(model: MinerModel | boolean, mines?: number | boolean): void {
     if (model instanceof MinerModel && model.field === null)
       throw new Error('Model was not initialized');
 

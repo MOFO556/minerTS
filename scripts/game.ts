@@ -41,7 +41,19 @@ function handleDifficultyButtonClick(clickedButton: HTMLButtonElement): void {
 }
 
 export default class MinesweeperDifficultyManager {
-  bindDifficultyButtons(): void {
+
+  public difficultyChange(): [number, number, number] | undefined {
+    this.bindDifficultyButtons();
+    return this.getDifficultySettings();
+  }
+
+  public getDifficultySettings(): [number, number, number] | undefined {
+    const type = this.getSelectedDifficultyType();
+    const resolve = DIFFICULTY_RESOLVERS[type ?? ''];
+    return resolve ? resolve() : undefined;
+  }
+  
+  private bindDifficultyButtons(): void {
     for (const button of getDifficultyButtons()) {
       if (boundDifficultyButtons.has(button)) {
         continue;
@@ -51,23 +63,12 @@ export default class MinesweeperDifficultyManager {
     }
   }
 
-  difficultyChange(): [number, number, number] | undefined {
-    this.bindDifficultyButtons();
-    return this.getDifficultySettings();
-  }
-
-  getSelectedDifficultyType(): string | undefined {
+  private getSelectedDifficultyType(): string | undefined {
     for (const button of getDifficultyButtons()) {
       if (button.classList.contains(Glossary.pressedButtonClassName)) {
         return button.id;
       }
     }
     return undefined;
-  }
-
-  getDifficultySettings(): [number, number, number] | undefined {
-    const type = this.getSelectedDifficultyType();
-    const resolve = DIFFICULTY_RESOLVERS[type ?? ''];
-    return resolve ? resolve() : undefined;
   }
 }

@@ -1,5 +1,5 @@
-import MinerModel from './miner-model.js';
-import Glossary from './common/glossary.js';
+import MinerModel from './miner-model.ts';
+import Glossary from './common/glossary.ts';
 
 function countMinesInField(field) {
   if (Array.isArray(field[0])) {
@@ -52,21 +52,21 @@ describe('MinerModel', () => {
   describe('placeMinesInLinearField', () => {
     test('should place the requested number of mines', () => {
       const model = new MinerModel(3, 3, 3);
-      const field = model.placeMinesInLinearField(9, 3);
+      const field = model["placeMinesInLinearField"](9, 3);
       expect(countMinesInField(field)).toBe(3);
       expect(field).toHaveLength(9);
     });
 
     test('should place each mine in a separate cell', () => {
       const model = new MinerModel(2, 2, 2);
-      const field = model.placeMinesInLinearField(4, 2);
+      const field = model["placeMinesInLinearField"](4, 2);
       expect(countMinesInField(field)).toBe(2);
       expect(field.filter((cell) => cell === Glossary.mineFieldName)).toHaveLength(2);
     });
 
     test('should fill all cells when mine count equals field size', () => {
       const model = new MinerModel(2, 2, 4);
-      const field = model.placeMinesInLinearField(4, 4);
+      const field = model["placeMinesInLinearField"](4, 4);
       expect(countMinesInField(field)).toBe(4);
     });
   });
@@ -75,7 +75,7 @@ describe('MinerModel', () => {
     test('should transform flat field into 2D array', () => {
       const model = new MinerModel(3, 3, 2);
       const linear = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-      expect(model.linearToGrid(linear, 3, 3)).toEqual([
+      expect(model["linearToGrid"](linear, 3, 3)).toEqual([
         [1, 2, 3],
         [4, 5, 6],
         [7, 8, 9],
@@ -85,7 +85,7 @@ describe('MinerModel', () => {
     test('should maintain correct total cell count after transformation', () => {
       const model = new MinerModel(4, 5, 3);
       const linear = new Array(20).fill(0);
-      const grid = model.linearToGrid(linear, 4, 5);
+      const grid = model["linearToGrid"](linear, 4, 5);
       const totalCells = grid.reduce((sum, row) => sum + row.length, 0);
       expect(grid).toHaveLength(5);
       expect(grid[0]).toHaveLength(4);
@@ -101,7 +101,7 @@ describe('MinerModel', () => {
         [0, Glossary.mineFieldName, 0],
         [0, 0, 0],
       ];
-      expect(model.computeAdjacentCounts(mineGrid, 3, 3)).toEqual([
+      expect(model["computeAdjacentCounts"](mineGrid, 3, 3)).toEqual([
         [1, 1, 1],
         [1, Glossary.mineFieldName, 1],
         [1, 1, 1],
@@ -115,7 +115,7 @@ describe('MinerModel', () => {
         [0, 0, 0],
         [0, 0, 0],
       ];
-      expect(model.computeAdjacentCounts(mineGrid, 3, 3)).toEqual([
+      expect(model["computeAdjacentCounts"](mineGrid, 3, 3)).toEqual([
         [Glossary.mineFieldName, 1, 0],
         [1, 1, 0],
         [0, 0, 0],
@@ -129,7 +129,7 @@ describe('MinerModel', () => {
         [Glossary.mineFieldName, 0, 0],
         [0, 0, 0],
       ];
-      const result = model.computeAdjacentCounts(mineGrid, 3, 3);
+      const result = model["computeAdjacentCounts"](mineGrid, 3, 3);
       expect(result[0][0]).toBe(Glossary.mineFieldName);
       expect(result[1][0]).toBe(Glossary.mineFieldName);
       expect(result[0][1]).toBe(2);
@@ -144,7 +144,7 @@ describe('MinerModel', () => {
         [0, 0, 0, 0],
         [0, 0, 0, 0],
       ];
-      const result = model.computeAdjacentCounts(mineGrid, 4, 4);
+      const result = model["computeAdjacentCounts"](mineGrid, 4, 4);
       expect(result[3][3]).toBe(0);
     });
 
@@ -155,7 +155,7 @@ describe('MinerModel', () => {
         [0, 0],
       ];
       const snapshot = JSON.stringify(mineGrid);
-      model.computeAdjacentCounts(mineGrid, 2, 2);
+      model["computeAdjacentCounts"](mineGrid, 2, 2);
       expect(JSON.stringify(mineGrid)).toBe(snapshot);
     });
   });
@@ -163,7 +163,7 @@ describe('MinerModel', () => {
   describe('buildMineField', () => {
     test('should return a complete field with mines and numeric hints', () => {
       const model = new MinerModel(5, 5, 5);
-      const field = model.buildMineField();
+      const field = model["buildMineField"]();
       expect(field).toHaveLength(5);
       expect(field[0]).toHaveLength(5);
       expect(countMinesInField(field)).toBe(5);
@@ -181,7 +181,7 @@ describe('MinerModel', () => {
   describe('convertToModel', () => {
     test('should assign built field to the model instance', () => {
       const model = new MinerModel(3, 3, 2);
-      const field = model.convertToModel();
+      const field = model["convertToModel"]();
       expect(model.field).toBe(field);
       expect(model.field).toHaveLength(3);
       expect(countMinesInField(model.field)).toBe(2);
@@ -191,7 +191,7 @@ describe('MinerModel', () => {
   describe('Integration tests', () => {
     test('should create complete game model from scratch', () => {
       const model = new MinerModel(5, 5, 5);
-      model.convertToModel();
+      model["convertToModel"]();
       expect(model.field).toHaveLength(5);
       expect(model.field?.[0]).toHaveLength(5);
       expect(countMinesInField(model.field)).toBe(5);

@@ -1,7 +1,9 @@
 
 import Glossary from './glossary';
+import { BoundedNumericInput } from '../../types/common-types';
+import { FieldSettings } from '../../types/miner-types';
 
-export function formatBoundedNumericInput(value: string, { max, maxDigits }: { max: number, maxDigits: number }): string {
+export function formatBoundedNumericInput(value: string, { max, maxDigits }: BoundedNumericInput): string {
   if (value === '' || value === null || value === undefined) {
     return '';
   }
@@ -13,7 +15,7 @@ export function formatBoundedNumericInput(value: string, { max, maxDigits }: { m
   if (!Number.isFinite(num)) {
     return '';
   }
-  if (num > max) {
+  if (max !== undefined && num > max) {
     num = max;
   }
   let result = String(num);
@@ -23,7 +25,7 @@ export function formatBoundedNumericInput(value: string, { max, maxDigits }: { m
   return result;
 }
 
-export function bindBoundedNumericInput(input: HTMLInputElement, { min, max, maxDigits }: { min: number, max: number, maxDigits: number }): void {
+export function bindBoundedNumericInput(input: HTMLInputElement, { min, max, maxDigits }: BoundedNumericInput): void {
   input.addEventListener('keydown', (event) => {
     if (['e', 'E', '+', '-', '.'].includes(event.key)) {
       event.preventDefault();
@@ -40,7 +42,7 @@ export function bindBoundedNumericInput(input: HTMLInputElement, { min, max, max
       return;
     }
     const num = parseInt(input.value, 10);
-    if (num < min) {
+    if (min !== undefined && num < min) {
       input.value = String(min);
     }
   });
@@ -168,7 +170,7 @@ export function resolveDifficultyParameters(
   };
 }
 
-export function settingsToTuple({ width, height, mines }: { width: number, height: number, mines: number }): [number, number, number] {
+export function settingsToTuple({ width, height, mines }: FieldSettings): [number, number, number] {
   return [width, height, mines];
 }
 
@@ -184,13 +186,13 @@ export function validateFieldParams(width: number, height: number, mines: number
   }
 }
 
-export function hideInfo()  {
+export function hideInfo(): void {
   let infoWindow = document.getElementById("infoBlock");
   if (infoWindow?.style?.display === "block") 
     infoWindow.style.display = "none";
 }
 
-export function disableCustom()  {
+export function disableCustom(): void {
   let parametres = document.getElementsByTagName("input");
   for (let parametre of parametres) {
     if (document.getElementById("custom")?.classList?.contains("pressed"))

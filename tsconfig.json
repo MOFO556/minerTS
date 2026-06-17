@@ -17,5 +17,5 @@
     "rootDir": "."
   },
   "include": ["script.js", "scripts/**/*.js", "scripts/**/*.ts"],
-  "exclude": ["node_modules", "dist", "**/*.test.js", "**/*.test.ts"]
+  "exclude": ["node_modules", "dist", "**/*.test.js", "**/*.test.ts", "**/test-fixtures.ts"]
 }
