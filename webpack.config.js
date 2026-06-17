@@ -8,7 +8,7 @@ module.exports = {
     filename: 'script.js',
     path: path.resolve(__dirname, 'dist'),
     clean: true,
-    publicPath: '/minerJS/',
+    publicPath: '/minerTS/',
   },
   resolve: {
     extensions: ['.ts', '.js'],

@@ -3,8 +3,8 @@ import {
   normalizeMinesCount,
   parsePositiveInt,
   resolveDifficultyParameters,
-} from './helpers.js';
-import Glossary from './glossary.js';
+} from './helpers';
+import Glossary from './glossary';
 
 describe('helpers', () => {
   describe('formatBoundedNumericInput', () => {
@@ -85,7 +85,7 @@ describe('helpers', () => {
       expect(result.ok).toBe(true);
       expect(result.mines).toBe(3);
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0]).toContain('Using 3 mines instead');
+      expect(result.warnings?.[0] ?? '').toContain('Using 3 mines instead');
     });
 
     test('should reject field dimensions above the maximum', () => {

@@ -1,8 +1,16 @@
-import Glossary from './glossary';
-import { validateFieldParams } from './helpers';
+import { CellValue, MineField } from '../types/miner-types';
+import Glossary from './common/glossary';
+import { validateFieldParams } from './common/helpers';
 
 export default class MinerModel {
-  constructor(width, height, mines) {
+  width: number;
+  height: number;
+  mines: number;
+  field: MineField | null;
+  openedField: number[][];
+  gameFinished: boolean;
+
+  constructor(width: number, height: number, mines: number) {
     validateFieldParams(width, height, mines);
     this.width = width;
     this.height = height;
@@ -12,7 +20,12 @@ export default class MinerModel {
     this.gameFinished = false;
   }
 
-  placeMinesInLinearField(fieldSize, minesCount) {
+  public convertToModel(): MineField | null {
+    this.field = this.buildMineField();
+    return this.field;
+  }
+
+  private placeMinesInLinearField(fieldSize: number, minesCount: number): CellValue[] {
     const available = Array.from({ length: fieldSize }, (_, index) => index);
     const field = new Array(fieldSize).fill(0);
     for (let placed = 0; placed < minesCount; placed += 1) {
@@ -23,7 +36,7 @@ export default class MinerModel {
     return field;
   }
 
-  linearToGrid(linearField, width, height) {
+  private linearToGrid(linearField: CellValue[], width: number, height: number): MineField {
     const grid = [];
     for (let row = 0; row < height; row += 1) {
       grid.push(linearField.slice(row * width, row * width + width));
@@ -31,7 +44,7 @@ export default class MinerModel {
     return grid;
   }
 
-  computeAdjacentCounts(mineGrid, width, height) {
+  private computeAdjacentCounts(mineGrid: MineField, width: number, height: number): MineField {
     const result = mineGrid.map((row) => [...row]);
     for (let i = 0; i < height; i += 1) {
       for (let j = 0; j < width; j += 1) {
@@ -61,14 +74,9 @@ export default class MinerModel {
     return result;
   }
 
-  buildMineField() {
+  private buildMineField(): MineField {
     const linearField = this.placeMinesInLinearField(this.width * this.height, this.mines);
     const mineGrid = this.linearToGrid(linearField, this.width, this.height);
     return this.computeAdjacentCounts(mineGrid, this.width, this.height);
-  }
-
-  convertToModel() {
-    this.field = this.buildMineField();
-    return this.field;
   }
 }

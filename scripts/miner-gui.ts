@@ -1,9 +1,15 @@
-import Glossary from './glossary';
+import Glossary from './common/glossary';
 import MinerModel from './miner-model';
-import { validateFieldParams } from './helpers';
+import { validateFieldParams } from './common/helpers';
+import { MinerCell } from '../types/miner-types';
 
 export default class MinerGUI {
-  constructor(width, height, mines) {
+  private width: number;
+  private height: number;
+  private mines: number;
+  private model: MinerModel | null;
+
+  constructor(width: number, height: number, mines: number) {
     validateFieldParams(width, height, mines);
     this.width = width;
     this.height = height;
@@ -11,32 +17,35 @@ export default class MinerGUI {
     this.model = null;
   }
 
-  drawWrap() {
+  public drawWrap(): void {
     const wrapper = document.getElementById(Glossary.gameWrapperId);
     const fieldWidth = this.width * Glossary.cellWidthPx;
     const widthPx = fieldWidth >= Glossary.wrapperWidthThresholdPx
       ? fieldWidth + Glossary.wrapperPaddingPx
       : Glossary.minWrapperWidthPx;
+
+    if (wrapper === null)
+      throw new Error('Wrapper not found');
+
     wrapper.style.width = `${widthPx}px`;
   }
 
-  drawField() {
+  public drawField(): void {
     this.model = new MinerModel(this.width, this.height, this.mines);
     const table = this.createFieldTable();
     const existingField = document.getElementById(Glossary.minerFieldId);
     const gameWrapper = document.getElementById(Glossary.gameWrapperId);
-    if (!existingField) {
-      gameWrapper.append(table);
-    } else {
+    if (!existingField)
+      gameWrapper?.append(table);
+    else
       existingField.replaceWith(table);
-    }
   }
 
-  createFieldTable() {
+  private createFieldTable(): HTMLTableElement {
     const table = document.createElement('table');
     table.className = Glossary.fieldClassName;
     table.id = Glossary.minerFieldId;
-    this.model.convertToModel();
+    this.model?.convertToModel();
     for (let i = 0; i < this.height; i += 1) {
       const row = table.insertRow(i);
       row.id = String(i);
@@ -51,28 +60,37 @@ export default class MinerGUI {
     return table;
   }
 
-  handleLeftClick(event) {
-    const cellId = event.target.getAttribute('id');
-    const rowId = event.target.parentNode.getAttribute('id');
+  private handleLeftClick(event: MouseEvent): void {
+    const target = <HTMLElement>event.target;
+    const cellId = target.getAttribute('id');
+    const rowId = (<HTMLTableRowElement>target.parentNode)?.getAttribute('id');
+    if (rowId === null || cellId === null)
+      throw new Error('Row or cell id not found');
     this.openCell(rowId, cellId, event.type, false);
   }
 
-  handleRightClick(event) {
-    const cellId = event.target.getAttribute('id');
-    const rowId = event.target.parentNode.getAttribute('id');
+  private handleRightClick(event: MouseEvent): void {
+    const target = <HTMLElement>event.target;
+    const cellId = target.getAttribute('id');
+    const rowId = (<HTMLTableRowElement>target.parentNode)?.getAttribute('id');
     event.preventDefault();
+    if (rowId === null || cellId === null)
+      throw new Error('Row or cell id not found');
     this.openCell(rowId, cellId, event.type, true);
   }
 
-  openCell(rowIndex, colIndex, eventType, allowFlagging) {
-    const minesLeft = document.getElementById(Glossary.minesLeftId);
-    const table = document.getElementById(Glossary.minerFieldId);
-    const i = parseInt(rowIndex, 10);
-    const j = parseInt(colIndex, 10);
-    if (i < 0 || j < 0 || i >= table.rows.length || j >= table.rows[0].cells.length) {
+  private openCell(rowIndex: string | number, colIndex: string | number, eventType: string, allowFlagging: boolean): void {    
+    if (this.model === null || (this.model instanceof MinerModel && this.model.field === null))
+      throw new Error('Model was not initialized');
+
+    const minesLeft = <HTMLSpanElement>document.getElementById(Glossary.minesLeftId);
+    const table = <HTMLTableElement>document.getElementById(Glossary.minerFieldId);
+    const i = typeof rowIndex === "string" ? parseInt(rowIndex, 10) : rowIndex;
+    const j = typeof colIndex === "string" ? parseInt(colIndex, 10) : colIndex;
+    if (i < 0 || j < 0 || i >= table?.rows.length || j >= table?.rows[0].cells.length) {
       return;
     }
-    const clickedCell = table.rows[i].cells[j];
+    const clickedCell = <MinerCell>table?.rows[i].cells[j];
     if (clickedCell.checked) {
       return;
     }
@@ -84,10 +102,10 @@ export default class MinerGUI {
       clickedCell.checked = true;
       clickedCell.classList.remove(Glossary.closedCellClassName);
       clickedCell.classList.add(Glossary.emptyCellClassName);
-      const cellValue = this.model.field[i][j];
-      if (Number.isInteger(cellValue)) {
+      const cellValue = this.model.field![i][j];
+      if (typeof cellValue === 'number' && Number.isInteger(cellValue)) {
         if (cellValue > 0) {
-          clickedCell.textContent = cellValue;
+          clickedCell.textContent = cellValue.toString();
         } else {
           this.openAdjacentCells(i, j);
           return;
@@ -96,7 +114,7 @@ export default class MinerGUI {
         clickedCell.classList.add(Glossary.bombFieldName);
         clickedCell.style.color = 'black';
         clickedCell.style.background = '#ff4c5b';
-        this.gameOver(this.model);
+        this.gameOver(this.model ?? false);
         return;
       }
     } else if (allowFlagging) {
@@ -107,7 +125,7 @@ export default class MinerGUI {
     }
   }
 
-  openAdjacentCells(row, col) {
+  private openAdjacentCells(row: number, col: number): void {
     this.openCell(row + 1, col, 'click', false);
     this.openCell(row + 1, col + 1, 'click', false);
     this.openCell(row + 1, col - 1, 'click', false);
@@ -118,7 +136,7 @@ export default class MinerGUI {
     this.openCell(row - 1, col, 'click', false);
   }
 
-  toggleCellMark(cell, minesLeft) {
+  private toggleCellMark(cell: MinerCell, minesLeft: HTMLSpanElement): void {
     if (cell.classList.contains(Glossary.flagFieldName)) {
       cell.classList.remove(Glossary.flagFieldName);
       cell.classList.add(Glossary.questionFieldName);
@@ -131,33 +149,35 @@ export default class MinerGUI {
     }
   }
 
-  gameOver(model, mines) {
+  private gameOver(model: MinerModel | boolean, mines?: number | boolean): void {
+    if (model instanceof MinerModel && model.field === null)
+      throw new Error('Model was not initialized');
+
     const smile = document.getElementById(Glossary.updateGameId);
-    const table = document.getElementById(Glossary.minerFieldId);
+    const table = <HTMLTableElement>document.getElementById(Glossary.minerFieldId);
     const minesLeft = document.getElementById(Glossary.minesLeftId);
-    let cellsLeft = table.rows.length * table.rows[0].cells.length;
+    if (table === null || minesLeft === null)
+      throw new Error('Invalid view state! Core elements not found');
+
+    let cellsLeft = table?.rows.length * table?.rows[0].cells.length;
     for (let i = 0; i < table.rows.length; i += 1) {
-      for (let j = 0; j < table.rows[0].cells.length; j += 1) {
-        const cell = table.rows[i].cells[j];
+      for (let j = 0; j < table?.rows[0].cells.length; j += 1) {
+        const cell = table?.rows[i].cells[j];
         if (model !== false) {
           cell.onclick = null;
           cell.oncontextmenu = (event) => event.preventDefault();
-          if (mines !== false && model.field[i][j] === Glossary.mineFieldName) {
-            smile.classList.remove(Glossary.newGameClassName);
+          if (mines !== false && model instanceof MinerModel && model.field![i][j] === Glossary.mineFieldName) {
+            smile?.classList.remove(Glossary.newGameClassName);
             cell.classList.add(Glossary.bombFieldName);
             cell.classList.add(Glossary.emptyCellClassName);
-            smile.classList.add(Glossary.failGameClassName);
+            smile?.classList.add(Glossary.failGameClassName);
           }
         }
-        if (cell.classList.contains(Glossary.emptyCellClassName)) {
+        if (cell.classList.contains(Glossary.emptyCellClassName))
           cellsLeft -= 1;
-        }
-        if (
-          minesLeft.textContent === '0'
-          && cellsLeft - parseInt(mines, 10) === 0
-        ) {
-          smile.classList.remove(Glossary.newGameClassName);
-          smile.classList.add(Glossary.winGameClassName);
+        if (minesLeft.textContent === '0' && typeof mines === 'number' && cellsLeft - mines === 0) {
+          smile?.classList.remove(Glossary.newGameClassName);
+          smile?.classList.add(Glossary.winGameClassName);
           this.gameOver(true, false);
         }
       }
